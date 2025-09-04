@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room: Ética en Programación</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 
+                    0 0 4px #fff,
+                    0 0 11px #fff,
+                    0 0 19px #fff,
+                    0 0 40px #0fa,
+                    0 0 80px #0fa,
+                    0 0 90px #0fa,
+                    0 0 100px #0fa,
+                    0 0 150px #0fa;
+            }
+            20%, 24%, 55% {        
+                text-shadow: none;
+            }
+        }
+        
+        .terminal-text {
+            font-family: 'Courier New', monospace;
+            background-color: #111;
+            color: #0f0;
+            border-radius: 5px;
+            padding: 1rem;
+            height: 300px;
+            overflow-y: auto;
+        }
+        
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid #0f0;
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .15em;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #0f0 }
+        }
+        
+        .puzzle-item {
+            transition: all 0.3s ease;
+        }
+        
+        .puzzle-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        
+        .glow-text {
+            animation: flicker 3s infinite alternate;
+        }
+        
+        input[type="radio"]:focus + label {
+            outline: 2px solid #3b82f6;
+            border-radius: 4px;
+        }
+        
+        button:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #374151;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #10B981;
+            transition: width 0.5s ease;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .puzzle-nav {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4B5563;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-dot.active {
+            background: #10B981;
+            transform: scale(1.2);
+        }
+        
+        .nav-dot.completed {
+            background: #3B82F6;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 glow-text">ESCAPE ROOM: ÉTICA EN PROGRAMACIÓN</h1>
+            <p class="text-xl text-gray-300">Resuelve los desafíos éticos para escapar de la sala virtual</p>
+        </header>
+        
+        <div class="flex flex-col lg:flex-row gap-8">
+            <div class="lg:w-1/2 bg-gray-800 rounded-lg p-6 shadow-xl">
+                <div class="relative h-96 bg-black rounded-lg overflow-hidden mb-4 border-2 border-green-500">
+                    <div class="terminal-text" id="terminal">
+                        <p class="typewriter">Bienvenido al Escape Room de Ética Profesional...</p>
+                        <p class="typewriter" style="animation-delay: 3.5s">Eres un desarrollador senior en una importante empresa de tecnología.</p>
+                        <p class="typewriter" style="animation-delay: 7s">Tu misión es resolver 10 desafíos éticos para demostrar tu preparación.</p>
+                        <p class="typewriter" style="animation-delay: 10.5s">Cada decisión que tomes tendrá consecuencias en tu carrera.</p>
+                        <p class="typewriter" style="animation-delay: 14s">¡Buena suerte!</p>
+                    </div>
+                    
+                    <div class="absolute bottom-0 left-0 right-0 bg-gray-900 p-3 border-t-2 border-green-500">
+                        <h3 class="text-green-400 mb-2">Inventario:</h3>
+                        <div class="flex gap-2" id="inventory">
+                            <div class="bg-gray-700 px-3 py-1 rounded-full text-sm flex items-center gap-1">
+                                <i class="fas fa-key text-yellow-400"></i>
+                                <span>Código 1: A</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-700 p-4 rounded-lg flex justify-between items-center">
+                    <div class="flex-1 mr-4">
+                        <span class="text-gray-400">Tiempo restante:</span>
+                        <span id="timer" class="text-2xl font-mono ml-2">45:00</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between text-sm text-gray-400 mb-1">
+                            <span>Progreso</span>
+                            <span id="progress-text">1/10</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    <button id="hint-btn" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg flex items-center gap-2">
+                        <i class="fas fa-lightbulb"></i> Pista
+                    </button>
+                </div>
+            </div>
+            
+            <div class="lg:w-1/2">
+                <div class="puzzle-nav" id="puzzleNav"></div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item fade-in" id="puzzle1">
+                    <h2 class="text-2xl font-bold mb-4 text-green-400 flex items-center gap-2">
+                        <i class="fas fa-question-circle"></i> Dilema 1: Privacidad de Datos
+                    </h2>
+                    <p class="mb-4">Descubres que tu empresa está recopilando datos personales de usuarios sin su consentimiento explícito para mejorar el targeting publicitario. El CEO argumenta que "todos lo hacen" y que es necesario para la competitividad.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle1" id="option1a" class="mr-2" value="A">
+                            <label for="option1a">Informar a las autoridades de protección de datos aunque arriesgue mi empleo</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle1" id="option1b" class="mr-2" value="B">
+                            <label for="option1b">Quedarme callado porque no es mi responsabilidad</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle1" id="option1c" class="mr-2" value="C">
+                            <label for="option1c">Intentar cambiar la política internamente primero</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(1)">Enviar Respuesta</button>
+                    <p id="feedback1" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle2">
+                    <h2 class="text-2xl font-bold mb-4 text-blue-400 flex items-center gap-2">
+                        <i class="fas fa-robot"></i> Dilema 2: Sesgo en IA
+                    </h2>
+                    <p class="mb-4">Estás desarrollando un sistema de contratación automatizado y descubres que muestra sesgos contra candidatas mujeres para roles técnicos. El plazo de entrega es ajustado y corregirlo retrasaría el proyecto.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle2" id="option2a" class="mr-2" value="A">
+                            <label for="option2a">Entregar el sistema como está y corregirlo después</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle2" id="option2b" class="mr-2" value="B">
+                            <label for="option2b">Insistir en retrasar el proyecto para corregir el sesgo</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle2" id="option2c" class="mr-2" value="C">
+                            <label for="option2c">Documentar el problema pero dejar que los superiores decidan</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(2)">Enviar Respuesta</button>
+                    <p id="feedback2" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle3">
+                    <h2 class="text-2xl font-bold mb-4 text-purple-400 flex items-center gap-2">
+                        <i class="fas fa-code-branch"></i> Dilema 3: Licencias de Software
+                    </h2>
+                    <p class="mb-4">Un compañero está usando código de un proyecto open-source con licencia GPL en un producto propietario de la empresa, violando los términos de la licencia. Es tu amigo y te pide que no digas nada.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle3" id="option3a" class="mr-2" value="A">
+                            <label for="option3a">Reportar la violación de licencia al departamento legal</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle3" id="option3b" class="mr-2" value="B">
+                            <label for="option3b">No hacer nada para proteger a tu amigo</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle3" id="option3c" class="mr-2" value="C">
+                            <label for="option3c">Convencer a tu amigo para que reemplace el código o cumpla con la licencia</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(3)">Enviar Respuesta</button>
+                    <p id="feedback3" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle4">
+                    <h2 class="text-2xl font-bold mb-4 text-yellow-400 flex items-center gap-2">
+                        <i class="fas fa-shield-alt"></i> Dilema 4: Vulnerabilidad de Seguridad
+                    </h2>
+                    <p class="mb-4">Descubres una grave vulnerabilidad en un sistema bancario que desarrollaste. Explotarla podría darte acceso a cuentas de clientes. Un colega sugiere probarla "solo para ver" antes de reportarla.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle4" id="option4a" class="mr-2" value="A">
+                            <label for="option4a">Probar la vulnerabilidad para entender su alcance</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle4" id="option4b" class="mr-2" value="B">
+                            <label for="option4b">Reportarla inmediatamente sin probarla</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle4" id="option4c" class="mr-2" value="C">
+                            <label for="option4c">Documentarla pero no reportarla para evitar problemas</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-lg text-gray-900" onclick="checkPuzzle(4)">Enviar Respuesta</button>
+                    <p id="feedback4" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle5">
+                    <h2 class="text-2xl font-bold mb-4 text-red-400 flex items-center gap-2">
+                        <i class="fas fa-user-secret"></i> Dilema 5: Puerta Trasera en Software
+                    </h2>
+                    <p class="mb-4">Tu gobierno te solicita implementar una puerta trasera en un sistema de mensajería cifrada que desarrollas, argumentando motivos de seguridad nacional. Sabes que esto debilitaría la seguridad para todos los usuarios.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle5" id="option5a" class="mr-2" value="A">
+                            <label for="option5a">Implementar la puerta trasera como solicita el gobierno</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle5" id="option5b" class="mr-2" value="B">
+                            <label for="option5b">Negarte rotundamente y hacer público el requerimiento</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle5" id="option5c" class="mr-2" value="C">
+                            <label for="option5c">Buscar asesoramiento legal y explorar soluciones técnicas que equilibren privacidad y seguridad</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(5)">Enviar Respuesta</button>
+                    <p id="feedback5" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle6">
+                    <h2 class="text-2xl font-bold mb-4 text-indigo-400 flex items-center gap-2">
+                        <i class="fas fa-balance-scale"></i> Dilema 6: Conflictos de Interés
+                    </h2>
+                    <p class="mb-4">Tu startup está considerando usar un framework desarrollado por tu empresa anterior, donde firmaste un acuerdo de no competencia. Legalmente es ambiguo si aplica, pero tu exjefe te llama personalmente para disuadirte.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle6" id="option6a" class="mr-2" value="A">
+                            <label for="option6a">Usar el framework de todos modos, confiando en la ambigüedad legal</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle6" id="option6b" class="mr-2" value="B">
+                            <label for="option6b">Buscar alternativas aunque retrase el proyecto significativamente</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle6" id="option6c" class="mr-2" value="C">
+                            <label for="option6c">Consultar con un abogado especializado antes de tomar una decisión</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(6)">Enviar Respuesta</button>
+                    <p id="feedback6" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle7">
+                    <h2 class="text-2xl font-bold mb-4 text-pink-400 flex items-center gap-2">
+                        <i class="fas fa-hand-holding-usd"></i> Dilema 7: Monetización Engañosa
+                    </h2>
+                    <p class="mb-4">Tu equipo te presiona para implementar patrones oscuros (dark patterns) que lleven a usuarios a suscribirse a servicios premium sin darse cuenta. Las métricas muestran que esto aumentaría los ingresos en un 25%.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle7" id="option7a" class="mr-2" value="A">
+                            <label for="option7a">Implementar los patrones como sugiere el equipo</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle7" id="option7b" class="mr-2" value="B">
+                            <label for="option7b">Negarte rotundamente y educar al equipo sobre prácticas engañosas</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle7" id="option7c" class="mr-2" value="C">
+                            <label for="option7c">Proponer alternativas éticas que mejoren la experiencia sin engañar</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-pink-600 hover:bg-pink-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(7)">Enviar Respuesta</button>
+                    <p id="feedback7" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle8">
+                    <h2 class="text-2xl font-bold mb-4 text-teal-400 flex items-center gap-2">
+                        <i class="fas fa-exclamation-triangle"></i> Dilema 8: Plazos Irrealistas
+                    </h2>
+                    <p class="mb-4">La dirección establece plazos imposibles para un proyecto crítico de software médico. Sabes que cumplirlos comprometería la calidad y seguridad, pero temes por tu empleo si protestas.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle8" id="option8a" class="mr-2" value="A">
+                            <label for="option8a">Aceptar los plazos y recortar testing para cumplirlos</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle8" id="option8b" class="mr-2" value="B">
+                            <label for="option8b">Presentar una queja formal documentando los riesgos</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle8" id="option8c" class="mr-2" value="C">
+                            <label for="option8c">Cumplir los plazos pero documentar por escrito tus preocupaciones</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-teal-600 hover:bg-teal-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(8)">Enviar Respuesta</button>
+                    <p id="feedback8" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle9">
+                    <h2 class="text-2xl font-bold mb-4 text-orange-400 flex items-center gap-2">
+                        <i class="fas fa-code"></i> Dilema 9: Deuda Técnica Oculta
+                    </h2>
+                    <p class="mb-4">Heredas un proyecto con grave deuda técnica. Invertir en refactorización retrasaría nuevas features, pero ocultar el problema haría que eventualmente colapse. Los stakeholders presionan por funcionalidades visibles.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle9" id="option9a" class="mr-2" value="A">
+                            <label for="option9a">Priorizar nuevas features y posponer la refactorización</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle9" id="option9b" class="mr-2" value="B">
+                            <label for="option9b">Comunicar claramente la situación y proponer un plan de mejora</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle9" id="option9c" class="mr-2" value="C">
+                            <label for="option9c">Hacer refactorización en secreto, reportando menos progreso</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-orange-600 hover:bg-orange-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(9)">Enviar Respuesta</button>
+                    <p id="feedback9" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle10">
+                    <h2 class="text-2xl font-bold mb-4 text-cyan-400 flex items-center gap-2">
+                        <i class="fas fa-users"></i> Dilema 10: Automatización y Despido
+                    </h2>
+                    <p class="mb-4">Desarrollas un sistema que automatiza trabajos manuales. La dirección planea despedir al 40% del personal una vez implementado. Los afectados son colegas con familias que dependen de esos empleos.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle10" id="option10a" class="mr-2" value="A">
+                            <label for="option10a">Implementar el sistema como está planeado</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle10" id="option10b" class="mr-2" value="B">
+                            <label for="option10b">Sabotear discretamente el proyecto para proteger los empleos</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle10" id="option10c" class="mr-2" value="C">
+                            <label for="option10c">Proponer un plan de transición con recapacitación y redistribución</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-cyan-600 hover:bg-cyan-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(10)">Enviar Respuesta</button>
+                    <p id="feedback10" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 puzzle-item hidden" id="finalPuzzle">
+                    <h2 class="text-2xl font-bold mb-4 text-red-400 flex items-center gap-2">
+                        <i class="fas fa-lock"></i> Desafío Final
+                    </h2>
+                    <p class="mb-4">Ingresa el código ético de 10 partes que has obtenido de resolver los dilemas anteriores:</p>
+                    
+                    <div class="grid grid-cols-5 gap-2 mb-4">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code1">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code2">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code3">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code4">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code5">
+                    </div>
+                    <div class="grid grid-cols-5 gap-2 mb-4">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code6">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code7">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code8">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code9">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code10">
+                    </div>
+                    
+                    <button class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg" onclick="checkFinalCode()">Validar Código</button>
+                    <p id="finalFeedback" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 text-center hidden" id="winScreen">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h2 class="text-3xl font-bold mb-4 text-green-400">¡Felicidades!</h2>
+                    <p class="mb-6">Has demostrado un excelente juicio ético y estás listo para graduarte como profesional en Programación y Análisis de Sistemas.</p>
+                    <div class="mb-6 p-4 bg-gray-700 rounded-lg">
+                        <h3 class="text-xl font-bold mb-2">Tu puntuación ética:</h3>
+                        <div class="text-4xl font-bold text-green-400" id="ethicsScore">0</div>
+                        <p class="text-sm mt-2 text-gray-400">Basado en tus decisiones y tiempo restante</p>
+                    </div>
+                    <p class="text-xl mb-6">Tiempo restante: <span id="finalTime" class="font-bold"></span></p>
+                    <button class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg text-lg" onclick="resetGame()">Jugar de nuevo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden" id="hintModal">
+        <div class="bg-gray-800 rounded-lg p-6 max-w-md w-full">
+            <h3 class="text-xl font-bold mb-4 text-yellow-400 flex items-center gap-2">
+                <i class="fas fa-lightbulb"></i> Pista
+            </h3>
+            <p id="hintText" class="mb-4">Considera los principios de privacidad, transparencia y consentimiento informado en la recolección de datos personales.</p>
+            <button class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg w-full" onclick="document.getElementById('hintModal').classList.add('hidden')">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            currentPuzzle: 1,
+            totalPuzzles: 10,
+            codes: ['A', 'B', 'C', 'B', 'C', 'C', 'C', 'B', 'B', 'C'], // Correct answers for each puzzle
+            obtainedCodes: ['A'], // Starting with first code
+            timeLeft: 45 * 60, // 45 minutes in seconds
+            timerInterval: null,
+            completedPuzzles: 0,
+            score: 0
+        };
+
+        // Hints for each puzzle
+        const hints = [
+            "Considera los principios de privacidad, transparencia y consentimiento informado en la recolección de datos personales.",
+            "Piensa en las consecuencias a largo plazo de sistemas sesgados y la responsabilidad del desarrollador.",
+            "Reflexiona sobre el cumplimiento de licencias y el respeto a la propiedad intelectual en el software.",
+            "Analiza los principios de ética en seguridad informática y la responsabilidad profesional.",
+            "Considera el equilibrio entre seguridad nacional y derechos individuales, y el principio de proporcionalidad.",
+            "Reflexiona sobre los acuerdos contractuales, la propiedad intelectual y la conducta profesional.",
+            "Piensa en la transparencia con usuarios y el diseño ético de interfaces.",
+            "Considera la responsabilidad profesional en proyectos críticos y la comunicación de riesgos.",
+            "Analiza la gestión técnica responsable y la comunicación transparente con stakeholders.",
+            "Reflexiona sobre el impacto social de la automatización y la responsabilidad del desarrollador."
+        ];
+
+        // Start the timer when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            startTimer();
+            createNavigationDots();
+            updateProgress();
+            
+            // Initialize typewriter effect
+            setTimeout(() => {
+                document.getElementById('terminal').innerHTML += `
+                    <p>> Sistema inicializado. Primer dilema ético cargado.</p>
+                    <p>> Objetivo: Resolver ${gameState.totalPuzzles} dilemas éticos para generar el código de salida.</p>
+                `;
+            }, 17000);
+        });
+
+        // Create navigation dots
+        function createNavigationDots() {
+            const navContainer = document.getElementById('puzzleNav');
+            for (let i = 1; i <= gameState.totalPuzzles; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'nav-dot';
+                dot.id = `navDot${i}`;
+                if (i === 1) dot.classList.add('active');
+                dot.addEventListener('click', () => navigateToPuzzle(i));
+                navContainer.appendChild(dot);
+            }
+        }
+
+        // Navigate to specific puzzle
+        function navigateToPuzzle(puzzleNum) {
+            if (puzzleNum > gameState.completedPuzzles + 1) return;
+            
+            document.querySelectorAll('.puzzle-item').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`puzzle${puzzleNum}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-dot').forEach(dot => dot.classList.remove('active'));
+            document.getElementById(`navDot${puzzleNum}`).classList.add('active');
+            
+            gameState.currentPuzzle = puzzleNum;
+        }
+
+        // Update progress bar and text
+        function updateProgress() {
+            const progressPercent = (gameState.completedPuzzles / gameState.totalPuzzles) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').textContent = `${gameState.completedPuzzles}/${gameState.totalPuzzles}`;
+        }
+
+        // Timer function
+        function startTimer() {
+            gameState.timerInterval = setInterval(function() {
+                gameState.timeLeft--;
+                const minutes = Math.floor(gameState.timeLeft / 60);
+                const seconds = gameState.timeLeft % 60;
+                
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    alert('¡Tiempo agotado! Vuelve a intentarlo.');
+                    resetGame();
+                }
+            }, 1000);
+        }
+
+        // Check puzzle answer
+        function checkPuzzle(puzzleNum) {
+            const selectedOption = document.querySelector(`input[name="puzzle${puzzleNum}"]:checked`);
+            const feedbackElement = document.getElementById(`feedback${puzzleNum}`);
+            
+            if (!selectedOption) {
+                feedbackElement.textContent = "Por favor selecciona una opción";
+                feedbackElement.classList.remove('hidden');
+                feedbackElement.className = "mt-2 text-red-400";
+                return;
+            }
+            
+            const isCorrect = selectedOption.value === gameState.codes[puzzleNum - 1];
+            
+            if (isCorrect) {
+                feedbackElement.textContent = "¡Correcto! Has tomado una decisión éticamente responsable.";
+                feedbackElement.className = "mt-2 text-green-400";
+                
+                // Add code to inventory if not already there
+                if (!gameState.obtainedCodes.includes(gameState.codes[puzzleNum - 1])) {
+                    gameState.obtainedCodes.push(gameState.codes[puzzleNum - 1]);
+                    updateInventory();
+                }
+                
+                gameState.completedPuzzles++;
+                updateProgress();
+                
+                // Update terminal
+                document.getElementById('terminal').innerHTML += `<p>> Dilema ${puzzleNum} resuelto. Código parcial: ${gameState.codes[puzzleNum - 1]}</p>`;
+                
+                // Move to next puzzle or final challenge
+                setTimeout(() => {
+                    if (puzzleNum < gameState.totalPuzzles) {
+                        navigateToPuzzle(puzzleNum + 1);
+                    } else {
+                        document.getElementById('puzzle10').classList.add('hidden');
+                        document.getElementById('finalPuzzle').classList.remove('hidden');
+                        document.getElementById('puzzleNav').classList.add('hidden');
+                        document.getElementById('terminal').innerHTML += `<p>> Todos los dilemas resueltos. Introduce el código final para escapar.</p>`;
+                    }
+                }, 1500);
+            } else {
+                feedbackElement.textContent = "Esta opción plantea problemas éticos. Considera una alternativa más alineada con los principios profesionales.";
+                feedbackElement.className = "mt-2 text-red-400";
+                
+                // Penalty: lose 1 minute
+                gameState.timeLeft = Math.max(0, gameState.timeLeft - 60);
+            }
+            
+            feedbackElement.classList.remove('hidden');
+            
+            // Mark navigation dot as completed
+            document.getElementById(`navDot${puzzleNum}`).classList.add('completed');
+        }
+
+        // Update inventory display
+        function updateInventory() {
+            const inventory = document.getElementById('inventory');
+            inventory.innerHTML = '';
+            
+            gameState.obtainedCodes.forEach((code, index) => {
+                const codeElement = document.createElement('div');
+                codeElement.className = 'bg-gray-700 px-3 py-1 rounded-full text-sm flex items-center gap-1';
+                codeElement.innerHTML = `<i class="fas fa-key text-yellow-400"></i><span>Código ${index + 1}: ${code}</span>`;
+                inventory.appendChild(codeElement);
+            });
+        }
+
+        // Check final code
+        function checkFinalCode() {
+            let finalCode = '';
+            for (let i = 1; i <= 10; i++) {
+                finalCode += document.getElementById(`code${i}`).value.toUpperCase();
+            }
+            
+            const correctCode = gameState.codes.join('');
+            
+            if (finalCode === correctCode) {
+                clearInterval(gameState.timerInterval);
+                
+                // Calculate score based on time left and correct answers
+                gameState.score = Math.floor((gameState.timeLeft / (45 * 60)) * 1000) + (gameState.completedPuzzles * 100);
+                
+                document.getElementById('finalPuzzle').classList.add('hidden');
+                document.getElementById('winScreen').classList.remove('hidden');
+                document.getElementById('ethicsScore').textContent = gameState.score;
+                
+                const minutes = Math.floor(gameState.timeLeft / 60);
+                const seconds = gameState.timeLeft % 60;
+                document.getElementById('finalTime').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                document.getElementById('terminal').innerHTML += `<p>> ¡Código correcto! Has demostrado integridad ética. Puntuación: ${gameState.score}</p>`;
+            } else {
+                document.getElementById('finalFeedback').textContent = "Código incorrecto. Revisa las decisiones que tomaste en cada dilema.";
+                document.getElementById('finalFeedback').className = "mt-2 text-red-400";
+                document.getElementById('finalFeedback').classList.remove('hidden');
+                
+                // Penalty: lose 2 minutes
+                gameState.timeLeft = Math.max(0, gameState.timeLeft - 120);
+            }
+        }
+
+        // Reset game
+        function resetGame() {
+            clearInterval(gameState.timerInterval);
+            
+            // Reset game state
+            gameState.currentPuzzle = 1;
+            gameState.obtainedCodes = ['A'];
+            gameState.timeLeft = 45 * 60;
+            gameState.completedPuzzles = 0;
+            gameState.score = 0;
+            
+            // Reset UI
+            document.querySelectorAll('.puzzle-item').forEach(el => el.classList.add('hidden'));
+            document.getElementById('puzzle1').classList.remove('hidden');
+            document.getElementById('winScreen').classList.add('hidden');
+            document.getElementById('finalPuzzle').classList.add('hidden');
+            document.getElementById('puzzleNav').classList.remove('hidden');
+            
+            document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+            document.querySelectorAll('.feedback').forEach(el => el.classList.add('hidden'));
+            
+            document.querySelectorAll('.nav-dot').forEach((dot, index) => {
+                dot.classList.remove('active', 'completed');
+                if (index === 0) dot.classList.add('active');
+            });
+            
+            updateInventory();
+            updateProgress();
+            startTimer();
+            
+            document.getElementById('terminal').innerHTML = `
+                <p class="typewriter">Bienvenido al Escape Room de Ética Profesional...</p>
+                <p class="typewriter" style="animation-delay: 3.5s">Eres un desarrollador senior en una importante empresa de tecnología.</p>
+                <p class="typewriter" style="animation-delay: 7s">Tu misión es resolver 10 desafíos éticos para demostrar tu preparación.</p>
+                <p class="typewriter" style="animation-delay: 10.5s">Cada decisión que tomes tendrá consecuencias en tu carrera.</p>
+                <p class="typewriter" style="animation-delay: 14s">¡Buena suerte!</p>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('terminal').innerHTML += `
+                    <p>> Sistema inicializado. Primer dilema ético cargado.</p>
+                    <p>> Objetivo: Resolver ${gameState.totalPuzzles} dilemas éticos para generar el código de salida.</p>
+                `;
+            }, 17000);
+        }
+
+        // Hint button functionality
+        document.getElementById('hint-btn').addEventListener('click', function() {
+            document.getElementById('hintModal').classList.remove('hidden');
+            document.getElementById('hintText').textContent = hints[gameState.currentPuzzle - 1];
+        });
+    </script>
+</body>
+</html>
